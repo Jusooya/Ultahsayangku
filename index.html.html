@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kejutan Ulang Tahun Interaktif — Yusuf &amp; Gita</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Inter", sans-serif;
+      transition: background 0.45s ease, color 0.35s ease;
+    }
+
+    /* Tema Visual */
+    body.theme-midnight {
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 55%, #020617 100%);
+      color: #f8fafc;
+    }
+    body.theme-doraemon {
+      background: radial-gradient(circle at top, #38bdf8 0%, #0284c7 48%, #0c4a6e 100%);
+      color: #f0f9ff;
+    }
+    body.theme-strawberry {
+      background: radial-gradient(circle at top, #fda4af 0%, #fb7185 50%, #9f1239 100%);
+      color: #fff1f2;
+    }
+    body.theme-peachkitty {
+      background: radial-gradient(circle at top, #fed7aa 0%, #fb923c 50%, #9a3412 100%);
+      color: #fff7ed;
+    }
+    body.theme-lavenderbunny {
+      background: radial-gradient(circle at top, #e9d5ff 0%, #c084fc 50%, #6b21a8 100%);
+      color: #faf5ff;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spinning {
+      animation: spinSlow 7s linear infinite;
+    }
+
+    @keyframes flickerFlame {
+      0%, 100% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+      50% { transform: translateX(-50%) scale(1.08, 0.94) rotate(2deg); }
+    }
+    .candle-flame {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      width: 14px;
+      height: 22px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #fef08a 15%, #fb923c 65%, #ef4444 100%);
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.95);
+      animation: flickerFlame 0.65s infinite ease-in-out;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .candle-flame.blown-out {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.2);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="theme-doraemon min-h-screen antialiased selection:bg-pink-400/30">
+  <!-- Layar Kunci Awal -->
+  <div id="login-gate-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+    <div class="w-full max-w-md rounded-3xl glass-card p-6 sm:p-8 shadow-2xl space-y-5">
+      <div class="text-center space-y-1.5">
+        <span class="inline-block px-3 py-1 rounded-full text-[11px] font-semibold bg-white/15 border border-white/20">
+          ✨ Edisi Spesial Ulang Tahun
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Kata sandi nya sayang 🥰</h1>
+        <p class="text-xs sm:text-sm opacity-90 leading-relaxed">
+          masukan nama kitaberdua dan tanggal spesial kamu untuk membuka rahasianya 🫶
+        </p>
+      </div>
+
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold mb-1 opacity-90">Username</label>
+          <input
+            id="login-username"
+            type="text"
+            required
+            placeholder="Ketik username"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-400"
+          />
+        </div>
+        <div>
+          <label for="login-birthdate" class="block text-xs font-semibold mb-1 opacity-90">Tanggal Spesial</label>
+          <input
+            id="login-birthdate"
+            type="text"
+            inputmode="numeric"
+            required
+            placeholder="DD/MM/YYYY"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/80 border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-400"
+          />
+        </div>
+        <p id="login-error-msg" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-400/30 rounded-xl px-3 py-2"></p>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-400 hover:brightness-105 text-slate-950 font-extrabold text-sm shadow-lg transition cursor-pointer"
+        >
+          Buka Kejutan Sekarang 🎁
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bar Atas: Tema & Musik -->
+  <header class="sticky top-0 z-30 w-full px-3 sm:px-6 py-3">
+    <div class="max-w-4xl mx-auto rounded-2xl glass-card px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          id="music-toggle-btn"
+          onclick="toggleMusicBox()"
+          aria-pressed="false"
+          class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center shrink-0 transition cursor-pointer"
+          title="Putar / Jeda Musik"
+        >
+          <span id="vinyl-disc" class="text-base inline-block">💿</span>
+        </button>
+        <div class="min-w-0">
+          <p id="music-status-label" class="text-xs font-semibold truncate">Musik Dijeda • Surat Cinta Untuk Starla — Virgoun</p>
+          <p id="active-theme-badge" class="text-[11px] opacity-80 truncate">Tema Aktif: Biru Doraemon &amp; Lonceng Ajaib</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          onclick="openSettingsModal()"
+          class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold transition cursor-pointer"
+        >
+          ⚙️ Pengaturan
+        </button>
+        <button
+          type="button"
+          onclick="lockExperienceScreen()"
+          class="px-3 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 border border-white/15 text-xs font-semibold transition cursor-pointer"
+          title="Kunci Layar"
+        >
+          🔒
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-16 space-y-6">
+    <!-- Hero Awal -->
+    <section id="hero-section" class="rounded-3xl glass-card p-6 sm:p-10 text-center space-y-5 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">
+        <span>🎂</span>
+        <span>Perjalanan Cerita &amp; Kejutan Kecil</span>
+      </div>
+      <h2 id="hero-title" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-tight">
+        Happy Birthday, Sayangku
+      </h2>
+      <p id="hero-subtitle" class="text-sm sm:text-base opacity-90 max-w-xl mx-auto leading-relaxed">
+        Satu halaman kecil penuh cerita kita—buka tiap babaknya dan temukan kejutan di ujungnya.
+      </p>
+
+      <!-- Kue & Lilin Interaktif -->
+      <div class="pt-2 pb-1 flex flex-col items-center gap-2">
+        <div class="relative flex flex-col items-center">
+          <div id="candle-smoke" class="opacity-0 text-xs mb-1 transition-opacity duration-500">💨 ✨</div>
+          <div
+            onclick="blowOutCandle()"
+            title="Klik untuk meniup lilin"
+            class="relative w-3.5 h-10 rounded-t-md bg-gradient-to-b from-pink-200 to-rose-400 border border-white/40 cursor-pointer"
+          >
+            <span id="candle-flame" class="candle-flame"></span>
+          </div>
+          <div class="w-36 h-12 rounded-t-2xl bg-gradient-to-b from-amber-100 to-amber-200 text-slate-900 font-bold text-xs flex items-center justify-center shadow-md border-b-4 border-pink-400">
+            🍰 Happy B-Day 🍰
+          </div>
+          <div class="w-44 h-3.5 rounded-full bg-white/25 border border-white/30"></div>
+        </div>
+        <p id="candle-status-text" class="text-xs opacity-85">Klik nyala lilin di atas untuk meniupnya &amp; merayakan permohonanmu!</p>
+        <button
+          type="button"
+          onclick="relightCandle()"
+          class="text-[11px] underline opacity-80 hover:opacity-100 cursor-pointer"
+        >
+          Nyalakan lagi lilinnya
+        </button>
+      </div>
+
+      <div class="pt-2">
+        <button
+          type="button"
+          onclick="startStoryGame()"
+          class="px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-amber-400 hover:brightness-105 text-slate-950 font-extrabold text-sm sm:text-base shadow-xl transition cursor-pointer"
+        >
+          <span id="start-btn-text">Mulai Cerita Kita</span> ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- Bagian Permainan Tiap Babak -->
+    <section id="game-section" class="hidden rounded-3xl glass-card p-6 sm:p-9 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <div id="round-label" class="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold">
+          Babak 1
+        </div>
+        <button
+          type="button"
+          onclick="restartStoryGame()"
+          class="text-xs underline opacity-80 hover:opacity-100 cursor-pointer"
+        >
+          Ulang dari Babak 1
+        </button>
+      </div>
+
+      <!-- Media Kenangan di Tiap Babak -->
+      <div id="round-media-display" class="hidden grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+
+      <!-- Plot Cerita Sebelum Pertanyaan -->
+      <div id="round-story-plot-box" class="p-4 sm:p-5 rounded-2xl bg-white/10 border border-white/20 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-300">📖 Plot Cerita Kita</p>
+        <p id="round-story-plot-text" class="text-sm sm:text-base leading-relaxed opacity-95"></p>
+        <div class="pt-1 flex justify-end">
+          <button
+            type="button"
+            id="reveal-round-quest-btn"
+            onclick="revealCurrentRoundQuestion()"
+            class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow hover:brightness-105 transition cursor-pointer"
+          >
+            Lanjut ke Pertanyaan Babak Ini ↓
+          </button>
+        </div>
+      </div>
+
+      <!-- Blok Pertanyaan & Pilihan Babak (Muncul Setelah Plot Cerita) -->
+      <div id="round-quest-block" class="hidden space-y-4">
+        <h3 id="round-question" class="text-lg sm:text-2xl font-bold leading-snug"></h3>
+
+        <div id="round-options" class="space-y-3"></div>
+      </div>
+
+      <div id="round-reply-box" class="hidden p-4 sm:p-5 rounded-2xl bg-black/30 border border-white/20 space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-amber-300">💌 Balasan Untukmu</p>
+        <p id="round-reply-text" class="text-sm sm:text-base leading-relaxed"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+        <button
+          type="button"
+          id="next-round-btn"
+          class="hidden px-5 py-2.5 rounded-2xl bg-white text-slate-900 font-bold text-xs sm:text-sm shadow hover:bg-slate-100 transition cursor-pointer"
+        >
+          Lanjut ke Babak Berikutnya →
+        </button>
+        <button
+          type="button"
+          id="open-voucher-btn"
+          onclick="openVoucherModal()"
+          class="hidden px-5 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow hover:bg-amber-300 transition cursor-pointer"
+        >
+          🎟️ Lihat Voucher Spesial
+        </button>
+        <button
+          type="button"
+          id="open-letter-btn"
+          onclick="openLetterSection()"
+          class="hidden px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white font-extrabold text-xs sm:text-sm shadow hover:brightness-105 transition cursor-pointer"
+        >
+          💌 Buka Surat Cinta
+        </button>
+      </div>
+    </section>
+
+    <!-- Bagian Surat Cinta & Galeri Media -->
+    <section id="letter-section" class="hidden rounded-3xl glass-card p-6 sm:p-9 space-y-5 shadow-2xl">
+      <div class="space-y-1.5 text-center">
+        <span id="letter-badge-text" class="inline-block px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-semibold">
+          Catatan Spesial Untukmu
+        </span>
+        <h3 id="letter-title-text" class="text-2xl sm:text-4xl font-extrabold">Selamat Ulang Tahun, Sayangku</h3>
+      </div>
+
+      <div id="letter-paragraphs-container" class="space-y-4 opacity-95"></div>
+
+      <div class="p-4 rounded-2xl bg-white/10 border border-white/20 text-center space-y-1">
+        <p id="letter-closing-quote" class="italic text-sm sm:text-base font-medium"></p>
+        <p id="letter-signature-text" class="text-xs font-bold opacity-85"></p>
+      </div>
+
+      <div id="media-gallery-section" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2"></div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button
+          type="button"
+          onclick="openVoucherModal()"
+          class="px-4 py-2 rounded-xl bg-amber-400/90 hover:bg-amber-400 text-slate-950 font-bold text-xs cursor-pointer"
+        >
+          🎟️ Buka Voucher Pilihan
+        </button>
+        <button
+          type="button"
+          onclick="restartStoryGame()"
+          class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 font-semibold text-xs cursor-pointer"
+        >
+          ↺ Mainkan Ulang Cerita
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Voucher -->
+  <div id="voucher-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border border-amber-300/40 p-6 text-white space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-1 rounded-full bg-amber-400/20 text-amber-300 text-[11px] font-bold">🎟️ E-VOUCHER RESMI</span>
+        <button type="button" onclick="closeVoucherModal()" class="text-slate-400 hover:text-white text-sm font-bold cursor-pointer">✕</button>
+      </div>
+      <h4 id="voucher-modal-title" class="text-xl font-extrabold text-amber-300"></h4>
+      <p id="voucher-modal-desc" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+      <div class="p-3 rounded-2xl bg-slate-800/80 border border-slate-700 text-xs space-y-1">
+        <p><span class="text-slate-400">Untuk:</span> <strong id="voucher-modal-to"></strong></p>
+        <p><span class="text-slate-400">Dari:</span> <strong id="voucher-modal-from"></strong></p>
+        <p><span class="text-slate-400">Tanggal Klaim:</span> <strong id="voucher-modal-date"></strong></p>
+      </div>
+      <button
+        type="button"
+        onclick="closeVoucherModal()"
+        class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer"
+      >
+        Simpan &amp; Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Pengaturan -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-sm">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl bg-slate-900 border border-slate-700 p-5 sm:p-6 text-slate-100 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold">⚙️ Pengaturan Kejutan</h3>
+          <p id="owner-mode-status" class="text-[11px] text-slate-400">Mode Tamu (Tema Saja) 🔒</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeSettingsModal()"
+          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold cursor-pointer"
+        >
+          Tutup ✕
+        </button>
+      </div>
+
+      <div id="owner-lock-banner"></div>
+
+      <!-- Navigasi Tab -->
+      <div class="flex flex-wrap gap-1.5 text-xs">
+        <button type="button" data-tab="theme" onclick="switchSettingsTab('theme')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">🎨 Tema</button>
+        <button type="button" data-tab="babak1" onclick="switchSettingsTab('babak1')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">Babak 1</button>
+        <button type="button" data-tab="babak2" onclick="switchSettingsTab('babak2')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">Babak 2</button>
+        <button type="button" data-tab="babak3" onclick="switchSettingsTab('babak3')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">Babak 3</button>
+        <button type="button" data-tab="letter" onclick="switchSettingsTab('letter')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">💌 Surat</button>
+        <button type="button" data-tab="media" onclick="switchSettingsTab('media')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">🎬 Foto, Video &amp; Musik</button>
+        <button type="button" data-tab="profile" onclick="switchSettingsTab('profile')" class="settings-tab-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-semibold cursor-pointer">👤 Profil</button>
+      </div>
+
+      <!-- Panel Tab -->
+      <div data-panel="theme" class="settings-tab-panel space-y-3">
+        <p class="text-xs text-slate-300">Pilih tema visual (bisa diganti oleh siapa saja):</p>
+        <div id="theme-editor-container" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+
+      <div data-panel="babak1" class="settings-tab-panel hidden">
+        <div id="round-editor-container-0"></div>
+      </div>
+
+      <div data-panel="babak2" class="settings-tab-panel hidden">
+        <div id="round-editor-container-1"></div>
+      </div>
+
+      <div data-panel="babak3" class="settings-tab-panel hidden">
+        <div id="round-editor-container-2"></div>
+      </div>
+
+      <div data-panel="letter" class="settings-tab-panel hidden">
+        <div id="letter-editor-container"></div>
+      </div>
+
+      <div data-panel="media" class="settings-tab-panel hidden space-y-3">
+        <p id="media-upload-progress" class="text-[11px] text-amber-300 min-h-[1rem]"></p>
+
+        <!-- Pengaturan Server Google Drive (Mode Pemilik) -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-sky-400/30 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-bold text-sky-300 uppercase tracking-wider">☁️ Server Google Drive (Auto-Replace / Hapus File Lama)</p>
+              <p class="text-[11px] text-slate-300 mt-0.5">
+                Saat foto, video, atau musik diganti di slot yang sama, file lama di Google Drive otomatis dihapus/ditimpa.
+              </p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 font-semibold text-sky-200 cursor-pointer">
+              <input
+                id="gdrive-enabled-checkbox"
+                type="checkbox"
+                onchange="draftConfig.googleDrive.enabled = this.checked"
+                class="rounded accent-sky-400"
+              />
+              <span>Aktifkan</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-300 mb-1">URL Web App Google Apps Script</label>
+              <input
+                id="gdrive-webapp-url"
+                type="url"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                oninput="draftConfig.googleDrive.webAppUrl = this.value.trim()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white"
+              />
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1">ID Folder Google Drive (Opsional)</label>
+              <input
+                id="gdrive-folder-id"
+                type="text"
+                placeholder="Contoh: 1AbCdEfGhIjKlMnOpQrStUvWxYz"
+                oninput="draftConfig.googleDrive.folderId = this.value.trim()"
+                class="w-full px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload File Musik Sendiri (Mode Pemilik) -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-amber-400/30 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-amber-300 uppercase tracking-wider">🎵 Musik Latar Upload Sendiri</p>
+              <p id="custom-music-status-label" class="text-[11px] text-slate-300 mt-0.5">
+                Menggunakan lagu bawaan (Surat Cinta Untuk Starla — Virgoun)
+              </p>
+            </div>
+            <button
+              type="button"
+              id="reset-custom-music-btn"
+              onclick="resetCustomMusicToDefault()"
+              class="hidden px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-[11px] font-semibold transition cursor-pointer"
+            >
+              ↺ Pakai Musik Bawaan
+            </button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <label class="cursor-pointer flex-grow py-2 px-3.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
+              <span>🎶 Upload File Musik (.mp3 / .m4a / .wav / .ogg)</span>
+              <input id="custom-music-file-input" type="file" accept="audio/*" class="hidden" onchange="handleCustomMusicUpload(this)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Tambah Foto / Video Galeri -->
+        <div class="p-3.5 rounded-2xl bg-slate-900/85 border border-slate-700 space-y-2.5 text-xs">
+          <p class="font-bold text-pink-300">➕ Tambah Foto / Video ke Galeri Surat</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="new-media-type" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white">
+              <option value="image">🖼️ Foto</option>
+              <option value="video">🎬 Video</option>
+            </select>
+            <input id="new-media-url" type="text" placeholder="URL gambar/video (https://...)" class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white" />
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="new-media-caption" type="text" placeholder="Keterangan singkat (opsional)" class="flex-grow px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-white" />
+            <button type="button" onclick="addGalleryMediaItem()" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-bold cursor-pointer">
+              + Tambahkan
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Media Tersimpan -->
+        <div id="saved-media-list" class="space-y-2.5 pt-2 border-t border-slate-700/70"></div>
+      </div>
+
+      <div data-panel="profile" class="settings-tab-panel hidden">
+        <div id="profile-editor-container"></div>
+      </div>
+
+      <!-- Tombol Simpan & Reset -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-800">
+        <button
+          type="button"
+          onclick="resetAllSettingsToDefault()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-950/60 border border-slate-700 text-rose-300 text-xs font-semibold cursor-pointer"
+        >
+          ↺ Reset ke Default
+        </button>
+        <button
+          type="button"
+          onclick="saveAllSettingsChanges()"
+          class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-amber-400 text-slate-950 font-extrabold text-xs cursor-pointer"
+        >
+          Simpan Perubahan ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "yusuf_gita_bday_v3";
+    const OWNER_SESSION_KEY = "yusuf_gita_owner_unlocked_v1";
+    const AUDIO_DB_NAME = "yusuf_gita_audio_db_v1";
+    const AUDIO_STORE_NAME = "music_files";
+
+    const DEFAULT_CONFIG = {
+      theme: "doraemon",
+      auth: {
+        username: "Yusufgita",
+        birthDate: "12/01/2005",
+        ownerPin: "yusuf2005",
+      },
+      firebase: {
+        enabled: false,
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        appId: "",
+        docPath: "yusuf_gita_birthday/main",
+      },
+      googleDrive: {
+        enabled: false,
+        webAppUrl: "",
+        folderId: "",
+      },
+      customMusic: {
+        enabled: false,
+        title: "",
+        mimeType: "audio/mpeg",
+        dataUrl: "",
+        driveFileId: "",
+        storageMode: "none",
+      },
+      partnerName: "Gita",
+      senderName: "Yusuf",
+      heroTitle: "Happy Birthday, Sayangku",
+      heroSubtitle: "Satu halaman kecil penuh cerita kita—buka tiap babaknya dan temukan kejutan di ujungnya.",
+      startButtonText: "Mulai Cerita Kita",
+      rounds: [
+        {
+          label: "Babak 1 • Kilas Balik",
+          emoji: "🎞️",
+          storyPlot: "Di awal cerita kita dulu, obrolan-obrolan kecil yang kelihatannya biasa aja pelan-pelan jadi bagian hari yang selalu kutunggu. Ada rasa hangat dan penasaran yang tumbuh tanpa pernah direncanakan.",
+          question: "Jujur ya, momen pertama kali kita mulai sering ngobrol dulu menurut kamu paling bikin salting yang mana?",
+          photoSelf: "https://placehold.co/600x400/0ea5e9/ffffff?text=Foto+Yusuf",
+          photoPartner: "https://placehold.co/600x400/f472b6/ffffff?text=Foto+Gita",
+          videoUrl: "",
+          options: [
+            {
+              emoji: "🌙",
+              text: "Chat random sampai larut malam yang nggak berasa",
+              reply: "Nah itu! Dari obrolan receh sampai larut malam itulah aku sadar nyambung banget sama kamu—dan sejak itu aku selalu nunggu notif dari kamu.",
+            },
+            {
+              emoji: "☕",
+              text: "Ketemu langsung dan salah tingkah sendiri",
+              reply: "Haha, kelihatan banget ya? Padahal di depan kelihatan kalem, aslinya jantungku udah deg-degan parah dari awal ketemu kamu.",
+            },
+            {
+              emoji: "🎶",
+              text: "Saling kirim lagu & bahas hal-hal kecil",
+              reply: "Setiap lagu yang kamu kirim selalu bikin suasana jadi beda. Sampai sekarang pun denger nada-nada tertentu langsung ngingetin ke kamu.",
+            },
+          ],
+        },
+        {
+          label: "Babak 2 • Sisi Favoritmu",
+          emoji: "✨",
+          storyPlot: "Semakin lama mengenalmu, semakin banyak sisi manis kamu yang bikin hati ini betah. Bukan cuma saat hari sedang cerah, tapi juga di cara kamu bercerita dan tertawa dengan tulus.",
+          question: "Versi diri kamu di hari-hari biasa yang paling bikin aku jatuh cinta berkali-kali itu yang gimana?",
+          photoSelf: "https://placehold.co/600x400/38bdf8/0f172a?text=Kenangan+Yusuf+2",
+          photoPartner: "https://placehold.co/600x400/fb7185/ffffff?text=Kenangan+Gita+2",
+          videoUrl: "",
+          options: [
+            {
+              emoji: "🧸",
+              text: "Waktu lagi manja & cerita apa aja tanpa jaim",
+              reply: "Itu sisi paling favoritku. Nggak perlu jaim atau pura-pura kuat di depanku—kamu apa adanya aja udah bikin aku sayang banget.",
+            },
+            {
+              emoji: "😄",
+              text: "Pas ketawa lepas gara-gara hal sepele",
+              reply: "Ketawa kamu tuh ngaruh banget ke mood aku. Sekalipun hariku lagi capek, lihat kamu senyum atau ketawa rasanya langsung enteng.",
+            },
+            {
+              emoji: "🫶",
+              text: "Perhatian kecil kamu yang sering nggak kamu sadari",
+              reply: "Kamu mungkin nggak sadar, tapi hal-hal kecil dari kamu selalu keingat di kepalaku. Makasih ya udah selalu peduli dengan caramu sendiri.",
+            },
+          ],
+        },
+        {
+          label: "Babak 3 • Hak Istimewa Ultah",
+          emoji: "🎁",
+          storyPlot: "Sekarang kita sampai di puncak cerita babak ulang tahunmu. Semua momen yang sudah lewat membawa kita ke hari spesial ini—saatnya kamu memilih hadiah momen seru buat kita jalani bareng!",
+          question: "Di hari ulang tahun kamu ini, pilih satu hak istimewa yang mau kamu klaim buat kita jalani bareng:",
+          photoSelf: "https://placehold.co/600x400/818cf8/ffffff?text=Yusuf+Ultah",
+          photoPartner: "https://placehold.co/600x400/f43f5e/ffffff?text=Gita+Ultah",
+          videoUrl: "",
+          options: [
+            {
+              emoji: "🛵",
+              text: "Night Ride & Jajan Favorit Tanpa Batas Drama",
+              reply: "Sah! Voucher jalan malam + jajan favorit resmi aktif. Tinggal tentuin waktunya, aku siap jemput dan nemenin keliling.",
+              voucherTitle: "VOUCHER NIGHT RIDE & JAJAN FAVORIT",
+              voucherDesc: "Berlaku untuk jalan malam santai, ngobrol panjang, dan jajan makanan/minuman favorit pilihan kamu.",
+            },
+            {
+              emoji: "🎬",
+              text: "Maraton Film / Series + Cemilan Lengkap",
+              reply: "Disetujui! Voucher maraton film + cemilan lengkap resmi keluar. Kamu pilih judulnya, aku siapin waktunya penuh buat kamu.",
+              voucherTitle: "VOUCHER MARATON FILM & CEMILAN",
+              voucherDesc: "Berlaku untuk sesi nonton bareng pilihan kamu ditemani cemilan favorit dan waktu santai tanpa buru-buru.",
+            },
+            {
+              emoji: "🧋",
+              text: "Cafe / Dessert Hopping & Foto Polaroid Bareng",
+              reply: "Mantap! Voucher cafe & dessert hopping + sesi foto bareng resmi berlaku. Kita berburu yang manis-manis sambil nyimpen kenangan baru.",
+              voucherTitle: "VOUCHER CAFE HOPPING & FOTO BARENG",
+              voucherDesc: "Berlaku untuk berburu kopi/dessert/jajanan manis pilihan kamu sekaligus sesi foto kenangan bersama.",
+            },
+          ],
+        },
+      ],
+      letter: {
+        badge: "Catatan Spesial Untukmu",
+        title: "Selamat Ulang Tahun, Sayangku",
+        paragraphs: [
+          "Di hari bertambahnya usiamu ini, aku cuma pengen bilang terima kasih karena sudah hadir dan mewarnai hari-hariku dengan begitu banyak cerita yang nggak pernah kubayangkan sebelumnya.",
+          "Nggak ada yang sempurna di dunia ini, tapi punya seseorang yang selalu bikin pulang terasa hangat, bikin obrolan kecil jadi berarti, dan bikin hari biasa terasa spesial itu anugerah besar buatku.",
+          "Semoga di usia yang baru ini semua hal baik yang selama ini kamu doakan pelan-pelan dikabulkan, langkahmu selalu dipermudah, hatimu selalu dijaga, dan kamu nggak pernah merasa sendirian selama ada aku di sampingmu.",
+        ],
+        closingQuote: "Selamat ulang tahun sekali lagi. Peluk hangat dari jauh maupun dekat—aku selalu di sini buat kamu.",
+      },
+      mediaGallery: [],
+    };
+
+    function cloneConfig(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    let appConfig = cloneConfig(DEFAULT_CONFIG);
+    let draftConfig = cloneConfig(DEFAULT_CONFIG);
+    let isOwnerUnlocked = false;
+    let currentRoundIndex = 0;
+    let selectedVoucher = null;
+    let typingTimer = null;
+    let isMusicPlaying = false;
+    let customAudioEl = null;
+    let fallbackMelodyTimer = null;
+    let audioCtx = null;
+
+    const THEMES = {
+      midnight: {
+        name: "Midnight Starlight",
+        badge: "Tema Aktif: Midnight Starlight",
+        tag: "Midnight Polaroid • Love Mixtape",
+        bgClass: "theme-midnight",
+        accentHex: "#f472b6",
+      },
+      doraemon: {
+        name: "Biru Doraemon & Lonceng Ajaib",
+        badge: "Tema Aktif: Biru Doraemon & Lonceng Ajaib",
+        tag: "Doraemon Blue • Kantong Ajaib & Dorayaki",
+        bgClass: "theme-doraemon",
+        accentHex: "#0ea5e9",
+      },
+      strawberry: {
+        name: "Strawberry Ribbon & Coquette",
+        badge: "Tema Aktif: Strawberry Ribbon & Coquette",
+        tag: "Coquette Pink • Pita Stroberi Manis",
+        bgClass: "theme-strawberry",
+        accentHex: "#fb7185",
+      },
+      peachkitty: {
+        name: "Peach Milk & Kitty Kawaii",
+        badge: "Tema Aktif: Peach Milk & Kitty Kawaii",
+        tag: "Peach Cream • Gemas & Hangat",
+        bgClass: "theme-peachkitty",
+        accentHex: "#fb923c",
+      },
+      lavenderbunny: {
+        name: "Lavender Bunny Dream",
+        badge: "Tema Aktif: Lavender Bunny Dream",
+        tag: "Lavender Pastel • Kelinci & Bintang Manis",
+        bgClass: "theme-lavenderbunny",
+        accentHex: "#c084fc",
+      },
+    };
+
+    function saveConfigToStorage(cfg) {
+      try {
+        const toSave = cloneConfig(cfg || appConfig);
+        if (toSave.customMusic?.dataUrl && toSave.customMusic.dataUrl.length > 1800000) {
+          toSave.customMusic.dataUrl = "";
+          toSave.customMusic.storageMode = "idb";
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+      } catch (e) {}
+    }
+
+    function showToast(message) {
+      const existing = document.getElementById("custom-toast-msg");
+      if (existing) existing.remove();
+      const toast = document.createElement("div");
+      toast.id = "custom-toast-msg";
+      toast.className = "fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-medium border border-white/20 shadow-2xl transition-all duration-300";
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        setTimeout(() => toast.remove(), 300);
+      }, 2400);
+    }
+
+    function loadConfigFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          appConfig = cloneConfig(DEFAULT_CONFIG);
+          return;
+        }
+        const parsed = JSON.parse(raw);
+        appConfig = {
+          ...cloneConfig(DEFAULT_CONFIG),
+          ...parsed,
+          auth: {
+            ...cloneConfig(DEFAULT_CONFIG.auth),
+            ...(parsed.auth || {}),
+          },
+          firebase: {
+            ...cloneConfig(DEFAULT_CONFIG.firebase),
+            ...(parsed.firebase || {}),
+          },
+          googleDrive: {
+            ...cloneConfig(DEFAULT_CONFIG.googleDrive),
+            ...(parsed.googleDrive || {}),
+          },
+          letter: {
+            ...cloneConfig(DEFAULT_CONFIG.letter),
+            ...(parsed.letter || {}),
+          },
+          customMusic: {
+            ...cloneConfig(DEFAULT_CONFIG.customMusic),
+            ...(parsed.customMusic || {}),
+          },
+          rounds: Array.isArray(parsed.rounds) && parsed.rounds.length === 3
+            ? parsed.rounds.map((r, idx) => ({
+                ...cloneConfig(DEFAULT_CONFIG.rounds[idx]),
+                ...r,
+                options: Array.isArray(r.options) && r.options.length === 3
+                  ? r.options.map((opt, oIdx) => ({
+                      ...cloneConfig(DEFAULT_CONFIG.rounds[idx].options[oIdx]),
+                      ...opt,
+                    }))
+                  : cloneConfig(DEFAULT_CONFIG.rounds[idx].options),
+              }))
+            : cloneConfig(DEFAULT_CONFIG.rounds),
+          mediaGallery: Array.isArray(parsed.mediaGallery) ? parsed.mediaGallery : [],
+        };
+      } catch (e) {
+        appConfig = cloneConfig(DEFAULT_CONFIG);
+      }
+    }
+
+    function syncOwnerSessionState() {
+      try {
+        isOwnerUnlocked = sessionStorage.getItem(OWNER_SESSION_KEY) === "1";
+      } catch (e) {
+        isOwnerUnlocked = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyAllContentToDOM() {
+      const themeKey = THEMES[appConfig.theme] ? appConfig.theme : "doraemon";
+      const themeObj = THEMES[themeKey];
+      document.body.className = `${themeObj.bgClass} min-h-screen antialiased selection:bg-pink-400/30`;
+
+      const badge = document.getElementById("active-theme-badge");
+      if (badge) badge.textContent = themeObj.badge;
+
+      const heroTitle = document.getElementById("hero-title");
+      const heroSub = document.getElementById("hero-subtitle");
+      const startBtnText = document.getElementById("start-btn-text");
+      if (heroTitle) heroTitle.textContent = appConfig.heroTitle || DEFAULT_CONFIG.heroTitle;
+      if (heroSub) heroSub.textContent = appConfig.heroSubtitle || DEFAULT_CONFIG.heroSubtitle;
+      if (startBtnText) startBtnText.textContent = appConfig.startButtonText || DEFAULT_CONFIG.startButtonText;
+
+      const letterBadge = document.getElementById("letter-badge-text");
+      const letterTitle = document.getElementById("letter-title-text");
+      const letterBody = document.getElementById("letter-paragraphs-container");
+      const letterClosing = document.getElementById("letter-closing-quote");
+      const letterSig = document.getElementById("letter-signature-text");
+
+      if (letterBadge) letterBadge.textContent = appConfig.letter?.badge || DEFAULT_CONFIG.letter.badge;
+      if (letterTitle) letterTitle.textContent = appConfig.letter?.title || DEFAULT_CONFIG.letter.title;
+      if (letterBody) {
+        const paras = Array.isArray(appConfig.letter?.paragraphs) && appConfig.letter.paragraphs.length > 0
+          ? appConfig.letter.paragraphs
+          : DEFAULT_CONFIG.letter.paragraphs;
+        letterBody.innerHTML = paras
+          .map((p) => `<p class="leading-relaxed text-sm sm:text-base">${escapeHtml(p)}</p>`)
+          .join("");
+      }
+      if (letterClosing) {
+        letterClosing.textContent = `"${appConfig.letter?.closingQuote || DEFAULT_CONFIG.letter.closingQuote}"`;
+      }
+      if (letterSig) {
+        letterSig.textContent = `Dari ${appConfig.senderName || "Aku"} untuk ${appConfig.partnerName || "Kamu"} 💕`;
+      }
+
+      renderMediaGalleryOnPage();
+      updateMusicUI();
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const userInput = (document.getElementById("login-username")?.value || "").trim();
+      const dateInput = (document.getElementById("login-birthdate")?.value || "").trim();
+      const errorEl = document.getElementById("login-error-msg");
+
+      const expectedUser = (appConfig.auth?.username || DEFAULT_CONFIG.auth.username).trim().toLowerCase();
+      const expectedDate = (appConfig.auth?.birthDate || DEFAULT_CONFIG.auth.birthDate).trim();
+
+      if (userInput.toLowerCase() === expectedUser && dateInput === expectedDate) {
+        if (errorEl) errorEl.classList.add("hidden");
+        const gate = document.getElementById("login-gate-screen");
+        if (gate) {
+          gate.classList.add("opacity-0", "pointer-events-none", "transition-opacity", "duration-300");
+          setTimeout(() => gate.classList.add("hidden"), 320);
+        }
+        startMusicBox();
+        showToast(`Selamat datang, ${appConfig.partnerName || "Sayang"}! ✨`);
+      } else if (errorEl) {
+        errorEl.textContent = "Hmm, nama atau tanggal spesialnya belum tepat nih. Coba diingat-ingat lagi ya!";
+        errorEl.classList.remove("hidden");
+      }
+    }
+
+    function lockExperienceScreen() {
+      const gate = document.getElementById("login-gate-screen");
+      if (gate) {
+        gate.classList.remove("hidden", "opacity-0", "pointer-events-none");
+      }
+    }
+
+    function openSettingsModal() {
+      draftConfig = cloneConfig(appConfig);
+      const modal = document.getElementById("settings-modal");
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      switchSettingsTab("theme");
+      renderOwnerLockBanner();
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function startStoryGame() {
+      currentRoundIndex = 0;
+      selectedVoucher = null;
+      const hero = document.getElementById("hero-section");
+      const game = document.getElementById("game-section");
+      const letter = document.getElementById("letter-section");
+      if (hero) hero.classList.add("hidden");
+      if (letter) letter.classList.add("hidden");
+      if (game) game.classList.remove("hidden");
+      startMusicBox();
+      renderRound(0);
+    }
+
+    function restartStoryGame() {
+      startStoryGame();
+    }
+
+    function openLetterSection() {
+      const game = document.getElementById("game-section");
+      const letter = document.getElementById("letter-section");
+      if (game) game.classList.add("hidden");
+      if (letter) {
+        letter.classList.remove("hidden");
+        letter.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function openVoucherModal() {
+      const modal = document.getElementById("voucher-modal");
+      const titleEl = document.getElementById("voucher-modal-title");
+      const descEl = document.getElementById("voucher-modal-desc");
+      const dateEl = document.getElementById("voucher-modal-date");
+      const toEl = document.getElementById("voucher-modal-to");
+      const fromEl = document.getElementById("voucher-modal-from");
+
+      const fallbackOpt = appConfig.rounds?.[2]?.options?.[0] || {};
+      const vTitle = selectedVoucher?.voucherTitle || fallbackOpt.voucherTitle || "VOUCHER SPESIAL ULANG TAHUN";
+      const vDesc = selectedVoucher?.voucherDesc || fallbackOpt.voucherDesc || "Berlaku untuk momen spesial berdua sesuai pilihanmu.";
+
+      if (titleEl) titleEl.textContent = vTitle;
+      if (descEl) descEl.textContent = vDesc;
+      if (dateEl) {
+        dateEl.textContent = new Date().toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      }
+      if (toEl) toEl.textContent = appConfig.partnerName || "Gita";
+      if (fromEl) fromEl.textContent = appConfig.senderName || "Yusuf";
+
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+    }
+
+    function closeVoucherModal() {
+      const modal = document.getElementById("voucher-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function blowOutCandle() {
+      const flame = document.getElementById("candle-flame");
+      const smoke = document.getElementById("candle-smoke");
+      const status = document.getElementById("candle-status-text");
+      if (flame) flame.classList.add("blown-out");
+      if (smoke) {
+        smoke.classList.remove("opacity-0");
+        smoke.classList.add("opacity-100");
+      }
+      if (status) {
+        status.textContent = "Lilin berhasil ditiup! Semoga semua harapan manismu terwujud ya ✨";
+      }
+      launchConfetti();
+    }
+
+    function relightCandle() {
+      const flame = document.getElementById("candle-flame");
+      const smoke = document.getElementById("candle-smoke");
+      const status = document.getElementById("candle-status-text");
+      if (flame) flame.classList.remove("blown-out");
+      if (smoke) {
+        smoke.classList.add("opacity-0");
+        smoke.classList.remove("opacity-100");
+      }
+      if (status) {
+        status.textContent = "Klik nyala lilin di atas untuk meniupnya & merayakan permohonanmu!";
+      }
+    }
+
+    function openAudioDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error("IndexedDB tidak didukung"));
+          return;
+        }
+        const req = window.indexedDB.open(AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = function (e) {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(AUDIO_STORE_NAME)) {
+            db.createObjectStore(AUDIO_STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = function (e) {
+          resolve(e.target.result);
+        };
+        req.onerror = function (e) {
+          reject(e.target.error || new Error("Gagal membuka IndexedDB"));
+        };
+      });
+    }
+
+    async function saveCustomAudioToDb(record) {
+      try {
+        const db = await openAudioDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          store.put({ id: "active_music", ...record });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadCustomAudioFromDb() {
+      try {
+        const db = await openAudioDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, "readonly");
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          const req = store.get("active_music");
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        });
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function clearCustomAudioFromDb() {
+      try {
+        const db = await openAudioDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, "readwrite");
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          store.delete("active_music");
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function hydrateCustomMusicFromDb() {
+      if (appConfig.customMusic?.enabled && !appConfig.customMusic?.dataUrl) {
+        const saved = await loadCustomAudioFromDb();
+        if (saved && saved.dataUrl) {
+          appConfig.customMusic.dataUrl = saved.dataUrl;
+          appConfig.customMusic.title = saved.title || appConfig.customMusic.title;
+          appConfig.customMusic.mimeType = saved.mimeType || appConfig.customMusic.mimeType;
+        }
+      }
+      if (draftConfig.customMusic?.enabled && !draftConfig.customMusic?.dataUrl) {
+        const saved = await loadCustomAudioFromDb();
+        if (saved && saved.dataUrl) {
+          draftConfig.customMusic.dataUrl = saved.dataUrl;
+          draftConfig.customMusic.title = saved.title || draftConfig.customMusic.title;
+          draftConfig.customMusic.mimeType = saved.mimeType || draftConfig.customMusic.mimeType;
+        }
+      }
+    }
+
+    function addGalleryMediaItem() {
+      if (!isOwnerUnlocked) {
+        showToast("Buka Mode Pemilik dulu ya 🔒");
+        return;
+      }
+      const type = document.getElementById("new-media-type")?.value || "image";
+      const url = (document.getElementById("new-media-url")?.value || "").trim();
+      const caption = (document.getElementById("new-media-caption")?.value || "").trim();
+      if (!url) {
+        showToast("Masukkan URL foto atau video terlebih dahulu.");
+        return;
+      }
+      draftConfig.mediaGallery = Array.isArray(draftConfig.mediaGallery) ? draftConfig.mediaGallery : [];
+      draftConfig.mediaGallery.push({ type, url, caption });
+      document.getElementById("new-media-url").value = "";
+      document.getElementById("new-media-caption").value = "";
+      renderSavedMediaList();
+      showToast("Media ditambahkan ke draf. Klik Simpan Perubahan untuk menampilkannya.");
+    }
+
+    function removeGalleryMedia(index) {
+      if (!isOwnerUnlocked) return;
+      draftConfig.mediaGallery.splice(index, 1);
+      renderSavedMediaList();
+    }
+
+    function renderOwnerLockBanner() {
+      const lockBox = document.getElementById("owner-lock-banner");
+      const statusBadge = document.getElementById("owner-mode-status");
+      if (statusBadge) {
+        statusBadge.textContent = isOwnerUnlocked ? "Mode Pemilik Aktif 🔓" : "Mode Tamu (Tema Saja) 🔒";
+      }
+      if (!lockBox) return;
+      if (isOwnerUnlocked) {
+        lockBox.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs">
+            <span>🔓 Mode Pemilik aktif. Kamu bisa mengedit semua babak, surat cinta, foto, video, dan musik.</span>
+            <button type="button" onclick="lockOwnerMode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold cursor-pointer">Kunci Mode Pemilik</button>
+          </div>
+        `;
+      } else {
+        lockBox.innerHTML = `
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 space-y-2">
+            <p class="text-xs text-amber-200">🔒 Tab selain <b>Tema</b> dikunci khusus Mode Pemilik. Masukkan PIN Pemilik untuk mengedit konten:</p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="owner-pin-input" type="password" placeholder="Masukkan PIN Pemilik" class="flex-grow px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+              <button type="button" onclick="unlockOwnerMode()" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs cursor-pointer">Buka Mode Pemilik</button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function unlockOwnerMode() {
+      const pinInput = (document.getElementById("owner-pin-input")?.value || "").trim();
+      const expectedPin = appConfig.auth?.ownerPin || DEFAULT_CONFIG.auth.ownerPin;
+      if (pinInput === expectedPin) {
+        isOwnerUnlocked = true;
+        try { sessionStorage.setItem(OWNER_SESSION_KEY, "1"); } catch (e) {}
+        renderOwnerLockBanner();
+        showToast("Mode Pemilik berhasil dibuka! 🔓");
+      } else {
+        showToast("PIN Pemilik salah.");
+      }
+    }
+
+    function lockOwnerMode() {
+      isOwnerUnlocked = false;
+      try { sessionStorage.removeItem(OWNER_SESSION_KEY); } catch (e) {}
+      renderOwnerLockBanner();
+      switchSettingsTab("theme");
+      showToast("Mode Pemilik dikunci kembali.");
+    }
+
+    function switchSettingsTab(tabName) {
+      const protectedTabs = ["babak1", "babak2", "babak3", "letter", "media", "profile"];
+      if (protectedTabs.includes(tabName) && !isOwnerUnlocked) {
+        showToast("Masukkan PIN Pemilik dulu untuk membuka tab ini 🔒");
+        tabName = "theme";
+      }
+
+      document.querySelectorAll(".settings-tab-btn").forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.classList.toggle("bg-pink-500", active);
+        btn.classList.toggle("text-white", active);
+      });
+
+      document.querySelectorAll(".settings-tab-panel").forEach((panel) => {
+        panel.classList.toggle("hidden", panel.dataset.panel !== tabName);
+      });
+
+      if (tabName === "theme") {
+        renderThemeEditorTab();
+      } else if (tabName === "babak1") {
+        renderRoundEditorTab(0);
+      } else if (tabName === "babak2") {
+        renderRoundEditorTab(1);
+      } else if (tabName === "babak3") {
+        renderRoundEditorTab(2);
+      } else if (tabName === "letter") {
+        renderLetterEditorTab();
+      } else if (tabName === "media") {
+        renderSavedMediaList();
+        renderCustomMusicEditorStatus();
+        renderGoogleDriveEditorFields();
+      } else if (tabName === "profile") {
+        renderProfileEditorTab();
+      }
+    }
+
+    function renderThemeEditorTab() {
+      const container = document.getElementById("theme-editor-container");
+      if (!container) return;
+      container.innerHTML = Object.entries(THEMES)
+        .map(([key, t]) => {
+          const selected = draftConfig.theme === key;
+          return `
+            <button
+              type="button"
+              onclick="selectDraftTheme('${key}')"
+              class="p-3 rounded-2xl border text-left transition flex items-center justify-between gap-2 cursor-pointer ${
+                selected
+                  ? "border-pink-400 bg-pink-500/20 text-white"
+                  : "border-slate-700 bg-slate-900/70 text-slate-200 hover:border-slate-500"
+              }"
+            >
+              <div>
+                <p class="font-bold text-xs">${escapeHtml(t.name)}</p>
+                <p class="text-[11px] opacity-80">${escapeHtml(t.tag)}</p>
+              </div>
+              <span class="w-4 h-4 rounded-full shrink-0 border border-white/40" style="background:${t.accentHex}"></span>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function selectDraftTheme(themeKey) {
+      if (!THEMES[themeKey]) return;
+      draftConfig.theme = themeKey;
+      appConfig.theme = themeKey;
+      saveConfigToStorage(appConfig);
+      applyAllContentToDOM();
+      renderThemeEditorTab();
+      showToast(`Tema diubah ke ${THEMES[themeKey].name}`);
+    }
+
+    function renderRoundEditorTab(roundIdx) {
+      const container = document.getElementById(`round-editor-container-${roundIdx}`);
+      if (!container || !isOwnerUnlocked) return;
+      const round = draftConfig.rounds?.[roundIdx];
+      if (!round) return;
+
+      container.innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-slate-300 mb-1">Emoji Babak</label>
+              <input type="text" value="${escapeHtml(round.emoji || "")}" oninput="draftConfig.rounds[${roundIdx}].emoji = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-slate-300 mb-1">Label Babak</label>
+              <input type="text" value="${escapeHtml(round.label || "")}" oninput="draftConfig.rounds[${roundIdx}].label = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 space-y-2.5">
+            <p class="font-semibold text-amber-300">📸 Foto &amp; Video Kenangan Babak Ini</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="space-y-1.5">
+                <label class="block text-slate-300">Foto Kamu (${escapeHtml(draftConfig.senderName || "Kamu")})</label>
+                <input id="round-photo-self-${roundIdx}" type="text" value="${escapeHtml(round.photoSelf || "")}" placeholder="URL foto atau upload file" oninput="draftConfig.rounds[${roundIdx}].photoSelf = this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white" />
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 font-semibold cursor-pointer">
+                  <span>📤 Upload Foto Kamu</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleRoundMediaFileUpload(${roundIdx}, 'photoSelf', this)" />
+                </label>
+              </div>
+              <div class="space-y-1.5">
+                <label class="block text-slate-300">Foto Pasangan (${escapeHtml(draftConfig.partnerName || "Pasangan")})</label>
+                <input id="round-photo-partner-${roundIdx}" type="text" value="${escapeHtml(round.photoPartner || "")}" placeholder="URL foto atau upload file" oninput="draftConfig.rounds[${roundIdx}].photoPartner = this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white" />
+                <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pink-500/20 hover:bg-pink-500/30 border border-pink-400/30 text-pink-200 font-semibold cursor-pointer">
+                  <span>📤 Upload Foto Pasangan</span>
+                  <input type="file" accept="image/*" class="hidden" onchange="handleRoundMediaFileUpload(${roundIdx}, 'photoPartner', this)" />
+                </label>
+              </div>
+            </div>
+            <div class="space-y-1.5 pt-1">
+              <label class="block text-slate-300">Video Kenangan Babak (Opsional)</label>
+              <input id="round-video-url-${roundIdx}" type="text" value="${escapeHtml(round.videoUrl || "")}" placeholder="URL video (mp4/webm) atau upload file video" oninput="draftConfig.rounds[${roundIdx}].videoUrl = this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white" />
+              <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/30 text-amber-200 font-semibold cursor-pointer">
+                <span>🎬 Upload Video Babak</span>
+                <input type="file" accept="video/*" class="hidden" onchange="handleRoundMediaFileUpload(${roundIdx}, 'videoUrl', this)" />
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 mb-1">Plot Cerita (Tampil Duluan Sebelum Pertanyaan)</label>
+            <textarea rows="3" oninput="draftConfig.rounds[${roundIdx}].storyPlot = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">${escapeHtml(round.storyPlot || "")}</textarea>
+          </div>
+
+          <div>
+            <label class="block text-slate-300 mb-1">Pertanyaan</label>
+            <textarea rows="2" oninput="draftConfig.rounds[${roundIdx}].question = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">${escapeHtml(round.question)}</textarea>
+          </div>
+          ${round.options
+            .map(
+              (opt, oIdx) => `
+            <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-700/80 space-y-2">
+              <p class="font-semibold text-pink-300">Pilihan ${oIdx + 1}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                <input type="text" value="${escapeHtml(opt.emoji)}" placeholder="Emoji" oninput="draftConfig.rounds[${roundIdx}].options[${oIdx}].emoji = this.value" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white" />
+                <input type="text" value="${escapeHtml(opt.text)}" placeholder="Teks pilihan" oninput="draftConfig.rounds[${roundIdx}].options[${oIdx}].text = this.value" class="sm:col-span-3 px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white" />
+              </div>
+              <textarea rows="2" placeholder="Balasan romantis" oninput="draftConfig.rounds[${roundIdx}].options[${oIdx}].reply = this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-white">${escapeHtml(opt.reply)}</textarea>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+    }
+
+    function handleRoundMediaFileUpload(roundIdx, fieldName, input) {
+      if (!isOwnerUnlocked) {
+        showToast("Buka Mode Pemilik dulu ya 🔒");
+        return;
+      }
+      const file = input?.files?.[0];
+      if (!file || !draftConfig.rounds?.[roundIdx]) return;
+
+      const slotKey = `round_${roundIdx}_${fieldName}`;
+      const fileIdFieldMap = {
+        photoSelf: "photoSelfDriveId",
+        photoPartner: "photoPartnerDriveId",
+        videoUrl: "videoDriveId",
+      };
+      const fileIdKey = fileIdFieldMap[fieldName];
+      const existingFileId = draftConfig.rounds[roundIdx][fileIdKey] || "";
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const resultUrl = String(e.target?.result || "");
+        if (!resultUrl) {
+          showToast("Gagal memuat file media.");
+          return;
+        }
+
+        const driveUploaded = await uploadMediaToGoogleDrive({
+          file,
+          dataUrl: resultUrl,
+          slotKey,
+          oldFileId: existingFileId,
+        });
+
+        if (driveUploaded) {
+          draftConfig.rounds[roundIdx][fieldName] = driveUploaded.viewUrl;
+          if (fileIdKey) {
+            draftConfig.rounds[roundIdx][fileIdKey] = driveUploaded.fileId || "";
+          }
+          if (appConfig.rounds?.[roundIdx]) {
+            appConfig.rounds[roundIdx][fieldName] = driveUploaded.viewUrl;
+            if (fileIdKey) {
+              appConfig.rounds[roundIdx][fileIdKey] = driveUploaded.fileId || "";
+            }
+            saveConfigToStorage(appConfig);
+          }
+        } else {
+          draftConfig.rounds[roundIdx][fieldName] = resultUrl;
+        }
+
+        const inputMap = {
+          photoSelf: `round-photo-self-${roundIdx}`,
+          photoPartner: `round-photo-partner-${roundIdx}`,
+          videoUrl: `round-video-url-${roundIdx}`,
+        };
+        const targetInput = document.getElementById(inputMap[fieldName]);
+        if (targetInput) {
+          targetInput.value = draftConfig.rounds[roundIdx][fieldName];
+        }
+        showToast(
+          driveUploaded
+            ? `Media "${file.name}" tersimpan di Google Drive (file lama otomatis diganti)! ☁️`
+            : `Media "${file.name}" berhasil diunggah ke babak! 📸`
+        );
+      };
+      reader.readAsDataURL(file);
+      input.value = "";
+    }
+
+    function renderGoogleDriveEditorFields() {
+      const enabledCb = document.getElementById("gdrive-enabled-checkbox");
+      const urlInput = document.getElementById("gdrive-webapp-url");
+      const folderInput = document.getElementById("gdrive-folder-id");
+      const driveCfg = draftConfig.googleDrive || DEFAULT_CONFIG.googleDrive;
+
+      if (enabledCb) enabledCb.checked = Boolean(driveCfg.enabled);
+      if (urlInput) urlInput.value = driveCfg.webAppUrl || "";
+      if (folderInput) folderInput.value = driveCfg.folderId || "";
+    }
+
+    function setMediaUploadStatus(text) {
+      const el = document.getElementById("media-upload-progress");
+      if (el) el.textContent = text || "";
+    }
+
+    async function uploadMediaToGoogleDrive({ file, dataUrl, slotKey, oldFileId }) {
+      const driveCfg = draftConfig.googleDrive || appConfig.googleDrive || {};
+      const webAppUrl = (driveCfg.webAppUrl || "").trim();
+      if (!driveCfg.enabled || !webAppUrl) {
+        return null;
+      }
+
+      const base64Data = String(dataUrl || "").includes(",")
+        ? String(dataUrl).split(",")[1]
+        : String(dataUrl || "");
+
+      setMediaUploadStatus(`Mengupload "${file.name}" ke Google Drive & menghapus file lama...`);
+
+      try {
+        const response = await fetch(webAppUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "replace_media",
+            slotKey: slotKey || "general_media",
+            oldFileId: oldFileId || "",
+            folderId: (driveCfg.folderId || "").trim(),
+            fileName: file.name,
+            mimeType: file.type || "application/octet-stream",
+            base64Data,
+          }),
+        });
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const result = await response.json();
+        if (!result || !result.ok || !result.viewUrl) {
+          throw new Error(result?.error || "Respons Google Drive tidak valid");
+        }
+
+        setMediaUploadStatus(`Berhasil diupload ke Google Drive (${file.name}) ✅`);
+        return result;
+      } catch (err) {
+        setMediaUploadStatus(`Gagal upload ke Google Drive (${err.message || err}), disimpan lokal.`);
+        return null;
+      }
+    }
+
+    function renderLetterEditorTab() {
+      const container = document.getElementById("letter-editor-container");
+      if (!container || !isOwnerUnlocked) return;
+      const letter = draftConfig.letter || DEFAULT_CONFIG.letter;
+      container.innerHTML = `
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block text-slate-300 mb-1">Judul Surat</label>
+            <input type="text" value="${escapeHtml(letter.title)}" oninput="draftConfig.letter.title = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Isi Surat (pisah antar paragraf dengan baris kosong)</label>
+            <textarea rows="6" oninput="draftConfig.letter.paragraphs = this.value.split(/\\n\\s*\\n/).map(s => s.trim()).filter(Boolean)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">${escapeHtml((letter.paragraphs || []).join("\n\n"))}</textarea>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Kutipan Penutup</label>
+            <input type="text" value="${escapeHtml(letter.closingQuote)}" oninput="draftConfig.letter.closingQuote = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProfileEditorTab() {
+      const container = document.getElementById("profile-editor-container");
+      if (!container || !isOwnerUnlocked) return;
+      container.innerHTML = `
+        <div class="space-y-2.5 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-slate-300 mb-1">Nama Panggilan Pasangan</label>
+              <input type="text" value="${escapeHtml(draftConfig.partnerName)}" oninput="draftConfig.partnerName = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-300 mb-1">Nama Kamu</label>
+              <input type="text" value="${escapeHtml(draftConfig.senderName)}" oninput="draftConfig.senderName = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Judul Halaman Awal</label>
+            <input type="text" value="${escapeHtml(draftConfig.heroTitle)}" oninput="draftConfig.heroTitle = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white" />
+          </div>
+          <div>
+            <label class="block text-slate-300 mb-1">Deskripsi Halaman Awal</label>
+            <textarea rows="2" oninput="draftConfig.heroSubtitle = this.value" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white">${escapeHtml(draftConfig.heroSubtitle)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSavedMediaList() {
+      const container = document.getElementById("saved-media-list");
+      if (!container || !isOwnerUnlocked) return;
+
+      renderCustomMusicEditorStatus();
+
+      const items = Array.isArray(draftConfig.mediaGallery) ? draftConfig.mediaGallery : [];
+      if (items.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400">Belum ada media galeri tambahan yang disimpan.</p>`;
+        return;
+      }
+
+      container.innerHTML = items
+        .map(
+          (item, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900/75 border border-slate-700/70 text-xs">
+          <div class="truncate">
+            <span class="font-semibold text-pink-300">${item.type === "video" ? "🎬 Video" : "🖼️ Foto"}:</span>
+            <span class="text-slate-200">${escapeHtml(item.caption || item.url || "Media")}</span>
+          </div>
+          <button type="button" onclick="removeGalleryMedia(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 hover:bg-rose-500/30 cursor-pointer">Hapus</button>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    function renderMediaGalleryOnPage() {
+      const container = document.getElementById("media-gallery-section");
+      if (!container) return;
+      const items = Array.isArray(appConfig.mediaGallery) ? appConfig.mediaGallery : [];
+      if (items.length === 0) {
+        container.classList.add("hidden");
+        container.innerHTML = "";
+        return;
+      }
+      container.classList.remove("hidden");
+      container.innerHTML = items
+        .map((item) => {
+          if (item.type === "video") {
+            return `
+              <div class="p-3 rounded-2xl bg-black/25 border border-white/15 space-y-2">
+                <video src="${escapeHtml(item.url)}" controls class="w-full rounded-xl max-h-64 object-cover bg-black"></video>
+                ${item.caption ? `<p class="text-xs text-center opacity-90">${escapeHtml(item.caption)}</p>` : ""}
+              </div>
+            `;
+          }
+          return `
+            <div class="p-3 rounded-2xl bg-black/25 border border-white/15 space-y-2">
+              <img src="${escapeHtml(item.url)}" alt="${escapeHtml(item.caption || "Kenangan")}" class="w-full rounded-xl max-h-64 object-cover" />
+              ${item.caption ? `<p class="text-xs text-center opacity-90">${escapeHtml(item.caption)}</p>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderRound(index) {
+      const rounds = appConfig.rounds || DEFAULT_CONFIG.rounds;
+      currentRoundIndex = Math.max(0, Math.min(index, rounds.length - 1));
+      const round = rounds[currentRoundIndex];
+
+      const labelEl = document.getElementById("round-label");
+      const mediaBox = document.getElementById("round-media-display");
+      const plotBox = document.getElementById("round-story-plot-box");
+      const plotTextEl = document.getElementById("round-story-plot-text");
+      const questBlock = document.getElementById("round-quest-block");
+      const questionEl = document.getElementById("round-question");
+      const optionsEl = document.getElementById("round-options");
+      const replyBox = document.getElementById("round-reply-box");
+      const nextBtn = document.getElementById("next-round-btn");
+      const voucherBtn = document.getElementById("open-voucher-btn");
+      const letterBtn = document.getElementById("open-letter-btn");
+
+      if (labelEl) labelEl.textContent = `${round.emoji || "✨"} ${round.label || `Babak ${currentRoundIndex + 1}`}`;
+
+      if (plotBox && plotTextEl) {
+        plotTextEl.textContent =
+          round.storyPlot ||
+          `Cerita kita di ${round.label || `Babak ${currentRoundIndex + 1}`} dimulai dari momen berdua yang selalu bikin kangen.`;
+        plotBox.classList.remove("hidden");
+      }
+
+      if (questBlock) {
+        questBlock.classList.add("hidden");
+      }
+
+      if (mediaBox) {
+        const mediaCards = [];
+        const selfPhotoSrc = round.photoSelf || `https://placehold.co/600x400/0ea5e9/ffffff?text=${encodeURIComponent(appConfig.senderName || "Yusuf")}`;
+        const partnerPhotoSrc = round.photoPartner || `https://placehold.co/600x400/f472b6/ffffff?text=${encodeURIComponent(appConfig.partnerName || "Gita")}`;
+
+        mediaCards.push(`
+          <div class="p-2.5 rounded-2xl bg-black/25 border border-white/15 space-y-1.5">
+            <img src="${escapeHtml(selfPhotoSrc)}" alt="Foto ${escapeHtml(appConfig.senderName || "Kamu")}" onerror="this.src='https://placehold.co/600x400/0ea5e9/ffffff?text=Foto+Kamu'" class="w-full h-44 object-cover rounded-xl" />
+            <p class="text-[11px] font-semibold text-center opacity-90">📸 ${escapeHtml(appConfig.senderName || "Aku")}</p>
+          </div>
+        `);
+
+        mediaCards.push(`
+          <div class="p-2.5 rounded-2xl bg-black/25 border border-white/15 space-y-1.5">
+            <img src="${escapeHtml(partnerPhotoSrc)}" alt="Foto ${escapeHtml(appConfig.partnerName || "Pasangan")}" onerror="this.src='https://placehold.co/600x400/f472b6/ffffff?text=Foto+Pasangan'" class="w-full h-44 object-cover rounded-xl" />
+            <p class="text-[11px] font-semibold text-center opacity-90">💖 ${escapeHtml(appConfig.partnerName || "Sayang")}</p>
+          </div>
+        `);
+
+        if (round.videoUrl) {
+          mediaCards.push(`
+            <div class="sm:col-span-2 p-2.5 rounded-2xl bg-black/25 border border-white/15 space-y-1.5">
+              <video src="${escapeHtml(round.videoUrl)}" controls class="w-full max-h-60 rounded-xl object-cover bg-black"></video>
+              <p class="text-[11px] font-semibold text-center opacity-90">🎬 Video Kenangan Babak Ini</p>
+            </div>
+          `);
+        }
+
+        mediaBox.innerHTML = mediaCards.join("");
+        mediaBox.classList.remove("hidden");
+        mediaBox.classList.add("grid");
+      }
+
+      if (questionEl) questionEl.textContent = round.question || "";
+      if (replyBox) replyBox.classList.add("hidden");
+      if (nextBtn) nextBtn.classList.add("hidden");
+      if (voucherBtn) voucherBtn.classList.add("hidden");
+      if (letterBtn) letterBtn.classList.add("hidden");
+
+      if (optionsEl) {
+        optionsEl.innerHTML = (round.options || [])
+          .map(
+            (opt, optIdx) => `
+          <button
+            type="button"
+            onclick="selectRoundOption(${currentRoundIndex}, ${optIdx})"
+            class="w-full p-3.5 sm:p-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-left transition flex items-center gap-3 cursor-pointer"
+          >
+            <span class="text-xl sm:text-2xl">${escapeHtml(opt.emoji || "💖")}</span>
+            <span class="text-xs sm:text-sm font-medium leading-snug">${escapeHtml(opt.text || "")}</span>
+          </button>
+        `
+          )
+          .join("");
+      }
+    }
+
+    function revealCurrentRoundQuestion() {
+      const questBlock = document.getElementById("round-quest-block");
+      if (questBlock) {
+        questBlock.classList.remove("hidden");
+        questBlock.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    function selectRoundOption(roundIdx, optIdx) {
+      const round = appConfig.rounds?.[roundIdx];
+      const opt = round?.options?.[optIdx];
+      if (!opt) return;
+
+      const replyBox = document.getElementById("round-reply-box");
+      const replyTextEl = document.getElementById("round-reply-text");
+      const nextBtn = document.getElementById("next-round-btn");
+      const voucherBtn = document.getElementById("open-voucher-btn");
+      const letterBtn = document.getElementById("open-letter-btn");
+
+      if (roundIdx === 2) {
+        selectedVoucher = {
+          voucherTitle: opt.voucherTitle || `VOUCHER: ${opt.text}`,
+          voucherDesc: opt.voucherDesc || opt.reply,
+        };
+      }
+
+      if (replyBox) replyBox.classList.remove("hidden");
+      if (replyTextEl) {
+        clearInterval(typingTimer);
+        const fullText = opt.reply || "";
+        replyTextEl.textContent = "";
+        let idx = 0;
+        typingTimer = setInterval(() => {
+          idx += 1;
+          replyTextEl.textContent = fullText.slice(0, idx);
+          if (idx >= fullText.length) {
+            clearInterval(typingTimer);
+          }
+        }, 18);
+      }
+
+      if (roundIdx < (appConfig.rounds?.length || 3) - 1) {
+        if (nextBtn) {
+          nextBtn.textContent = "Lanjut ke Babak Berikutnya →";
+          nextBtn.onclick = () => renderRound(roundIdx + 1);
+          nextBtn.classList.remove("hidden");
+        }
+      } else {
+        if (voucherBtn) voucherBtn.classList.remove("hidden");
+        if (letterBtn) letterBtn.classList.remove("hidden");
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ["#f472b6", "#fbbf24", "#38bdf8", "#a78bfa", "#fb7185", "#4ade80"];
+      for (let i = 0; i < 36; i += 1) {
+        const piece = document.createElement("span");
+        piece.className = "fixed top-0 z-[130] pointer-events-none w-2.5 h-2.5 rounded-sm";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.opacity = "0.95";
+        piece.style.transition = "transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.6s ease-out";
+        document.body.appendChild(piece);
+
+        requestAnimationFrame(() => {
+          const driftX = (Math.random() - 0.5) * 220;
+          const fallY = window.innerHeight + 60;
+          const rot = (Math.random() - 0.5) * 720;
+          piece.style.transform = `translate(${driftX}px, ${fallY}px) rotate(${rot}deg)`;
+          piece.style.opacity = "0";
+        });
+
+        setTimeout(() => piece.remove(), 1700);
+      }
+    }
+
+    function startFallbackMelody() {
+      stopFallbackMelody();
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        const notes = [
+          261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66,
+          220.00, 261.63, 329.63, 392.00, 349.23, 329.63, 293.66, 246.94,
+        ];
+        let step = 0;
+        const playNote = () => {
+          if (!isMusicPlaying || !audioCtx) return;
+          try {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = notes[step % notes.length];
+            const now = audioCtx.currentTime;
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.exponentialRampToValueAtTime(0.035, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.7);
+          } catch (e) {}
+          step += 1;
+        };
+        playNote();
+        fallbackMelodyTimer = setInterval(playNote, 720);
+      } catch (e) {}
+    }
+
+    function stopFallbackMelody() {
+      if (fallbackMelodyTimer) {
+        clearInterval(fallbackMelodyTimer);
+        fallbackMelodyTimer = null;
+      }
+    }
+
+    function updateMusicUI() {
+      const vinyl = document.getElementById("vinyl-disc");
+      const label = document.getElementById("music-status-label");
+      const btn = document.getElementById("music-toggle-btn");
+      const hasCustom = Boolean(appConfig.customMusic?.enabled && appConfig.customMusic?.dataUrl);
+      const trackTitle = hasCustom
+        ? appConfig.customMusic.title || "Musik Upload Sendiri"
+        : "Surat Cinta Untuk Starla — Virgoun";
+
+      if (vinyl) {
+        vinyl.classList.toggle("spinning", isMusicPlaying);
+      }
+      if (label) {
+        label.textContent = isMusicPlaying ? `Memutar: ${trackTitle}` : `Musik Dijeda • ${trackTitle}`;
+      }
+      if (btn) {
+        btn.setAttribute("aria-pressed", isMusicPlaying ? "true" : "false");
+      }
+    }
+
+    function startMusicBox() {
+      isMusicPlaying = true;
+      const hasCustom = Boolean(appConfig.customMusic?.enabled && appConfig.customMusic?.dataUrl);
+      if (hasCustom) {
+        stopFallbackMelody();
+        if (!customAudioEl) {
+          customAudioEl = new Audio();
+          customAudioEl.loop = true;
+        }
+        if (customAudioEl.src !== appConfig.customMusic.dataUrl) {
+          customAudioEl.src = appConfig.customMusic.dataUrl;
+        }
+        customAudioEl.play().catch(() => {
+          startFallbackMelody();
+        });
+      } else {
+        if (customAudioEl) {
+          customAudioEl.pause();
+        }
+        startFallbackMelody();
+      }
+      updateMusicUI();
+    }
+
+    function stopMusicBox() {
+      isMusicPlaying = false;
+      if (customAudioEl) {
+        customAudioEl.pause();
+      }
+      stopFallbackMelody();
+      updateMusicUI();
+    }
+
+    function toggleMusicBox() {
+      if (isMusicPlaying) {
+        stopMusicBox();
+      } else {
+        startMusicBox();
+      }
+    }
+
+    function renderCustomMusicEditorStatus() {
+      const label = document.getElementById("custom-music-status-label");
+      const resetBtn = document.getElementById("reset-custom-music-btn");
+      const hasCustom = Boolean(draftConfig.customMusic?.enabled && (draftConfig.customMusic?.dataUrl || draftConfig.customMusic?.title));
+
+      if (label) {
+        label.textContent = hasCustom
+          ? `Musik aktif: ${draftConfig.customMusic.title || "File Audio Upload"}`
+          : "Menggunakan lagu bawaan (Surat Cinta Untuk Starla — Virgoun)";
+      }
+      if (resetBtn) {
+        resetBtn.classList.toggle("hidden", !hasCustom);
+      }
+    }
+
+    function handleCustomMusicUpload(input) {
+      if (!isOwnerUnlocked) {
+        showToast("Buka Mode Pemilik dulu ya 🔒");
+        return;
+      }
+      const file = input?.files?.[0];
+      if (!file) return;
+
+      const oldMusicFileId = draftConfig.customMusic?.driveFileId || appConfig.customMusic?.driveFileId || "";
+
+      const reader = new FileReader();
+      reader.onload = async function (e) {
+        const dataUrl = String(e.target?.result || "");
+        if (!dataUrl) {
+          showToast("Gagal membaca file audio.");
+          return;
+        }
+
+        const driveUploaded = await uploadMediaToGoogleDrive({
+          file,
+          dataUrl,
+          slotKey: "custom_background_music",
+          oldFileId: oldMusicFileId,
+        });
+
+        const finalAudioUrl = driveUploaded?.viewUrl || dataUrl;
+        const record = {
+          enabled: true,
+          title: file.name,
+          mimeType: file.type || "audio/mpeg",
+          dataUrl: finalAudioUrl,
+          driveFileId: driveUploaded?.fileId || "",
+          storageMode: driveUploaded ? "gdrive" : dataUrl.length <= 1800000 ? "local+idb" : "idb",
+        };
+        draftConfig.customMusic = { ...record };
+        appConfig.customMusic = { ...record };
+        if (!driveUploaded) {
+          await saveCustomAudioToDb(record);
+        }
+        saveConfigToStorage(appConfig);
+        renderCustomMusicEditorStatus();
+        startMusicBox();
+        showToast(
+          driveUploaded
+            ? `Musik "${file.name}" terupload ke Google Drive & file lama diganti! ☁️🎶`
+            : `Musik "${file.name}" berhasil diupload & diputar! 🎶`
+        );
+      };
+      reader.readAsDataURL(file);
+      input.value = "";
+    }
+
+    async function resetCustomMusicToDefault() {
+      if (!isOwnerUnlocked) {
+        showToast("Buka Mode Pemilik dulu ya 🔒");
+        return;
+      }
+
+      const oldMusicFileId = draftConfig.customMusic?.driveFileId || appConfig.customMusic?.driveFileId || "";
+      const driveCfg = draftConfig.googleDrive || appConfig.googleDrive || {};
+      if (oldMusicFileId && driveCfg.enabled && driveCfg.webAppUrl) {
+        try {
+          await fetch(driveCfg.webAppUrl.trim(), {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "delete_media",
+              slotKey: "custom_background_music",
+              oldFileId: oldMusicFileId,
+            }),
+          });
+        } catch (e) {}
+      }
+
+      draftConfig.customMusic = {
+        enabled: false,
+        title: "",
+        mimeType: "audio/mpeg",
+        dataUrl: "",
+        driveFileId: "",
+        storageMode: "none",
+      };
+      appConfig.customMusic = cloneConfig(draftConfig.customMusic);
+      if (customAudioEl) {
+        customAudioEl.pause();
+        customAudioEl.src = "";
+      }
+      await clearCustomAudioFromDb();
+      saveConfigToStorage(appConfig);
+      renderCustomMusicEditorStatus();
+      if (isMusicPlaying) {
+        startMusicBox();
+      } else {
+        updateMusicUI();
+      }
+      showToast("Kembali ke musik bawaan.");
+    }
+
+    function saveAllSettingsChanges() {
+      appConfig = cloneConfig(draftConfig);
+      saveConfigToStorage(appConfig);
+      applyAllContentToDOM();
+      if (!document.getElementById("game-section")?.classList.contains("hidden")) {
+        renderRound(currentRoundIndex);
+      }
+      closeSettingsModal();
+      showToast("Semua perubahan berhasil disimpan! ✨");
+    }
+
+    function resetAllSettingsToDefault() {
+      const currentTheme = appConfig.theme || "doraemon";
+      appConfig = cloneConfig(DEFAULT_CONFIG);
+      appConfig.theme = currentTheme;
+      draftConfig = cloneConfig(appConfig);
+      saveConfigToStorage(appConfig);
+      applyAllContentToDOM();
+      renderThemeEditorTab();
+      showToast("Pengaturan dikembalikan ke bawaan.");
+    }
+
+    function initApp() {
+      loadConfigFromStorage();
+      syncOwnerSessionState();
+      hydrateCustomMusicFromDb().then(() => {
+        applyAllContentToDOM();
+      });
+      applyAllContentToDOM();
+
+      const birthInput = document.getElementById("login-birthdate");
+      if (birthInput) {
+        birthInput.addEventListener("input", function () {
+          const digits = this.value.replace(/\D/g, "").slice(0, 8);
+          let formatted = digits;
+          if (digits.length > 4) {
+            formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+          } else if (digits.length > 2) {
+            formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+          }
+          this.value = formatted;
+        });
+      }
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
